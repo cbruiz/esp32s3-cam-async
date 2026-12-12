@@ -1,6 +1,6 @@
 [package]
 name        = "esp32s3-cam-async"
-version     = "0.1.0"
+version     = "0.1.1"
 edition     = "2024"
 authors     = ["Carlos Barrales Ruiz <cbruiz@gmail.com>"]
 description = "Async LCD-CAM DMA camera driver for ESP32-S3 with optional built-in capture state machine"
