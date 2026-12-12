@@ -1,6 +1,6 @@
 [package]
 name        = "esp32s3-cam-async"
-version     = "0.1.0"
+version     = "0.1.1"
 edition     = "2024"
 authors     = ["Carlos Barrales Ruiz <cbruiz@gmail.com>"]
 description = "Async LCD-CAM DMA camera driver for ESP32-S3 with optional built-in capture state machine"
@@ -68,7 +68,7 @@ ov3660      = ["dep:embedded-hal"]
 # examples need (runtime, WiFi, logger, bootloader header) lives in
 # [dev-dependencies] so it never reaches downstream consumers of the crate.
 [dependencies]
-esp-hal      = { version = "1.1", features = ["unstable", "rt", "critical-section", "esp32s3"] }
+esp-hal      = { version = "1.2", features = ["unstable", "rt", "critical-section", "esp32s3"] }
 embassy-time = { version = "0.5" }
 # Optional, gated by the `defmt` feature — driver logging only.
 defmt        = { version = "1.1", optional = true }
@@ -84,7 +84,7 @@ embedded-hal = { version = "1.0", optional = true }
 [dev-dependencies]
 # --- Runtime + logging scaffolding shared by ALL examples ---
 embassy-executor = { version = "0.10", features = ["executor-thread"] }
-esp-rtos         = { version = "0.3", features = ["esp32s3", "embassy", "esp-radio", "esp-alloc"] }
+esp-rtos         = { version = "0.5", features = ["esp32s3", "embassy", "esp-radio", "esp-alloc"] }
 static_cell      = "2.1"
 # defmt logging over UART0 (the ESP32-S3-CAM is reached through a USB-UART
 # bridge, not the native USB Serial/JTAG): esp-println's `defmt-espflash` feature
@@ -95,7 +95,7 @@ esp-backtrace    = { version = "0.19", features = ["esp32s3", "panic-handler", "
 esp-bootloader-esp-idf = { version = "0.5", default-features = false, features = ["esp32s3"] }
 
 # --- Additional crates used only by the `http_mjpeg_server` example (WiFi + net) ---
-esp-radio         = { version = "0.18", default-features = false, features = ["esp32s3", "wifi", "unstable", "defmt"] }
+esp-radio         = { version = "1.0.0-rc.0", default-features = false, features = ["esp32s3", "wifi", "unstable", "defmt"] }
 esp-alloc         = { version = "0.10", default-features = false, features = ["esp32s3", "global-allocator", "internal-heap-stats", "compat"] }
 embassy-net       = { version = "0.9", features = ["tcp", "dhcpv4", "medium-ethernet", "proto-ipv4", "defmt"] }
 embassy-sync      = { version = "0.8" }
