@@ -52,7 +52,7 @@ pub enum ConverterMode {
 #[allow(unused)]
 pub struct AsyncCameraDriver<'a> {
     lcd_cam: LCD_CAM<'a>,
-    dma: esp_hal::dma::AnyGdmaRxChannel<'a>,
+    dma: esp_hal::dma::AhbGdmaRxChannel<'a>,
     /// Address of the first DMA descriptor, set once in `receive()`.
     /// Used to re-arm the DMA after a `DescriptorEmpty` stop (ring full):
     /// `restart()` reads `GDMA_IN_DSCR_CH0` which is null after the ring
@@ -64,7 +64,7 @@ pub struct AsyncCameraDriver<'a> {
 impl<'a> AsyncCameraDriver<'a> {
     pub fn new(
         lcd_cam: LCD_CAM<'a>,
-        dma: esp_hal::dma::AnyGdmaRxChannel<'a>,
+        dma: esp_hal::dma::AhbGdmaRxChannel<'a>,
         config: esp_hal::lcd_cam::cam::Config,
         converter: ConverterMode,
         m_clk: impl PeripheralOutput<'a>,
@@ -242,7 +242,6 @@ impl<'a> AsyncCameraDriver<'a> {
                     //   protocol_mode=0  → BT601
                     //   8bits_data_inv=0 → no byte-pair swap; BSYM=0 already gives
                     //                      YUYV [Y0,Cb,Y1,Cr] which the codec expects
-                    w.cam_conv_bypass().set_bit();
                     w.cam_conv_mode_8bits_on().set_bit();
                     w.cam_conv_trans_mode().set_bit();
                     w.cam_conv_yuv2yuv_mode().bits(0);
@@ -260,7 +259,7 @@ impl<'a> AsyncCameraDriver<'a> {
                     // outputs [HB,LB] per pixel on the 8-bit bus; AFIFO produces
                     // correct RGB565 without conversion-unit involvement. JPEG is an
                     // opaque byte stream that must likewise pass through untouched.
-                    w.cam_conv_bypass().clear_bit()
+                    w.cam_conv_enable().clear_bit()
                 });
             }
         }
@@ -323,12 +322,10 @@ impl<'a> AsyncCameraDriver<'a> {
         #[cfg(feature = "psram_dma")]
         self.rx_impl
             .set_ext_mem_block_size(preparation.burst_transfer.external_memory.into());
-        self.dma.set_burst_mode(preparation.burst_transfer);
         self.dma.set_descr_burst_mode(true);
         self.dma.set_mem2mem_mode(false);
         self.dma.set_check_owner(preparation.check_owner);
         self.dma.set_link_addr(preparation.start as u32);
-        self.dma.set_peripheral(DmaPeripheral::LcdCam as u8);
         if let Some(handler) = self.dma.async_handler() {
             if let Some(interrupt) = self.dma.peripheral_interrupt() {
                 for core in esp_hal::system::Cpu::other() {
@@ -404,12 +401,10 @@ impl<'a> AsyncCameraDriver<'a> {
         self.dma.clear_all();
         self.dma.reset();
 
-        self.dma.set_burst_mode(preparation.burst_transfer);
         self.dma.set_descr_burst_mode(true);
         self.dma.set_mem2mem_mode(false);
         self.dma.set_check_owner(preparation.check_owner);
         self.dma.set_link_addr(preparation.start as u32);
-        self.dma.set_peripheral(DmaPeripheral::LcdCam as u8);
         if let Some(handler) = self.dma.async_handler() {
             if let Some(interrupt) = self.dma.peripheral_interrupt() {
                 for core in esp_hal::system::Cpu::other() {
